@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desert of Ink — The Hidden Palimpsests of Sinai</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg: #07111a;
+      --panel: rgba(12, 23, 34, 0.78);
+      --line: rgba(148, 163, 184, 0.22);
+      --gold: #f6c96a;
+      --cyan: #7dd3fc;
+      --rose: #f9a8d4;
+      --ink: #dbeafe;
+      --muted: #94a3b8;
+      --reveal: 52%;
+      --glow-x: 50%;
+      --glow-y: 50%;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(circle at 20% 20%, rgba(125,211,252,.14), transparent 35%),
+        radial-gradient(circle at 80% 0%, rgba(246,201,106,.12), transparent 28%),
+        linear-gradient(180deg, #02060a 0%, var(--bg) 45%, #04070d 100%);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    .glass {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+    .palimpsest-stage {
+      position: relative;
+      min-height: 24rem;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      border: 1px solid rgba(246,201,106,.18);
+      background:
+        radial-gradient(circle at var(--glow-x) var(--glow-y), rgba(125,211,252,.20), transparent 20%),
+        linear-gradient(135deg, rgba(246,201,106,.08), rgba(6,11,18,.96));
+    }
+    .parchment {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(255,247,212,.12), transparent 20%),
+        radial-gradient(circle at 75% 70%, rgba(246,201,106,.08), transparent 18%),
+        linear-gradient(180deg, rgba(28,16,4,.55), rgba(8,15,25,.92));
+    }
+    .layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(1rem, 2vw, 2rem);
+      font-weight: 500;
+      letter-spacing: .05em;
+      line-height: 1.75;
+      pointer-events: none;
+    }
+    .undertext {
+      color: rgba(125, 211, 252, .92);
+      text-shadow: 0 0 18px rgba(125, 211, 252, .22);
+      opacity: .92;
+    }
+    .overtext {
+      color: rgba(246, 234, 190, .90);
+      text-shadow: 0 0 14px rgba(246, 201, 106, .1);
+      clip-path: inset(0 calc(100% - var(--reveal)) 0 0);
+    }
+    .reveal-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--reveal);
+      width: 2px;
+      background: linear-gradient(180deg, transparent, rgba(125,211,252,.95), transparent);
+      box-shadow: 0 0 26px rgba(125,211,252,.8);
+      transform: translateX(-50%);
+    }
+    .spotlight {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--glow-x) var(--glow-y), rgba(125,211,252,.16), transparent 18%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+    }
+    .scribble {
+      font-size: clamp(.84rem, 1.5vw, 1rem);
+      opacity: .95;
+      white-space: pre-wrap;
+    }
+    .section-kicker {
+      color: var(--gold);
+      letter-spacing: .28em;
+      text-transform: uppercase;
+      font-size: .72rem;
+    }
+    .pill {
+      border: 1px solid rgba(246,201,106,.25);
+      background: rgba(255,255,255,.04);
+      color: #fef3c7;
+      border-radius: 999px;
+      padding: .35rem .7rem;
+      font-size: .78rem;
+    }
+    .range {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(125,211,252,.55), rgba(246,201,106,.35));
+      outline: none;
+    }
+    .range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e0f2fe, #f6c96a);
+      box-shadow: 0 0 0 4px rgba(125,211,252,.18);
+      cursor: pointer;
+    }
+    .range::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #e0f2fe, #f6c96a);
+      box-shadow: 0 0 0 4px rgba(125,211,252,.18);
+      cursor: pointer;
+    }
+    .timeline-dot.active {
+      background: linear-gradient(135deg, #7dd3fc, #f6c96a);
+      transform: scale(1.14);
+      box-shadow: 0 0 20px rgba(125,211,252,.3);
+    }
+    .ledger-card.active {
+      border-color: rgba(125,211,252,.46);
+      box-shadow: 0 0 0 1px rgba(125,211,252,.2) inset, 0 16px 40px rgba(2,6,23,.42);
+    }
+    .muted { color: var(--muted); }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 pb-20">
+    <section class="glass rounded-[2rem] p-6 sm:p-10 overflow-hidden relative">
+      <div class="absolute inset-0 opacity-30 pointer-events-none bg-[radial-gradient(circle_at_top_right,_rgba(125,211,252,.24),_transparent_28%),radial-gradient(circle_at_left,_rgba(246,201,106,.15),_transparent_22%)]"></div>
+      <div class="relative grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-center">
+        <div>
+          <p class="section-kicker mb-4">Hidden Libraries · Sinai · Late Antique Echoes</p>
+          <h1 class="text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight tracking-tight">Desert of Ink <span class="text-amber-200">— The Hidden Palimpsests of Sinai</span></h1>
+          <p class="mt-5 text-lg sm:text-xl text-slate-300 max-w-2xl">In Saint Catherine’s Monastery, one page can contain two lives: a later prayer on top, an earlier erased book underneath. Tonight’s build is a tactile little machine for seeing how scraped parchment became a time capsule.</p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <span class="pill">Syriac ܣܘܪܝܝܐ suryāyā</span>
+            <span class="pill">Greek ελληνικά ellēniká</span>
+            <span class="pill">Caucasian Albanian 𐕰𐔰𐕎𐔺 aghwankʿ</span>
+            <span class="pill">Palimpsest = “scraped again”</span>
+          </div>
+          <div class="mt-8 grid sm:grid-cols-3 gap-3 text-sm">
+            <div class="glass rounded-2xl p-4">
+              <div class="muted">Monastery founded</div>
+              <div class="text-2xl font-semibold mt-1">6th c.</div>
+              <div class="muted mt-1">At the foot of Mount Sinai</div>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="muted">Known palimpsests</div>
+              <div class="text-2xl font-semibold mt-1">160+</div>
+              <div class="muted mt-1">Across many erased languages</div>
+            </div>
+            <div class="glass rounded-2xl p-4">
+              <div class="muted">Reveal method</div>
+              <div class="text-2xl font-semibold mt-1">Multispectral</div>
+              <div class="muted mt-1">Invisible text wakes up in light</div>
+            </div>
+          </div>
+        </div>
+        <div class="glass rounded-[1.75rem] p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-4 mb-4">
+            <div>
+              <div class="section-kicker">Wow interaction</div>
+              <h2 class="text-2xl font-semibold mt-1">Spectral Reveal</h2>
+            </div>
+            <button id="glowToggle" class="pill" aria-pressed="true">Lamp follows finger</button>
+          </div>
+          <div id="palimpsestStage" class="palimpsest-stage" aria-label="Interactive palimpsest reveal showing top text and erased undertext">
+            <div class="parchment"></div>
+            <div class="layer undertext">
+              <pre class="scribble">ܒܫܡ ܐܠܗܐ ܚܝܐ  b-shēm alāhā ḥayyā
+“In the name of the living God”
+
+ⲛⲟⲩⲧⲉ noute
+God, still sleeping beneath the scraped skin
+
+ԶԻՍ ԱՂՈՒԱՆԻՑ zīs Aghwānitsʿ
+A lost Caucasian Albanian echo under Syriac hands</pre>
+              <pre class="scribble opacity-70">ἰατρική iatrikē · medicine
+γυνή gynē · woman
+ܚܟܡܬܐ ḥekmthā · wisdom</pre>
+            </div>
+            <div class="layer overtext">
+              <pre class="scribble">Χριστὸς ἀνέστη Christòs anéstē
+Later monks overwrite survival over survival.
+
+ܩܕܝܫܐ qadīshā
+Holy, copied centuries after the first voice.
+
+Prayer above.
+Grammar below.
+Memory in between.</pre>
+              <pre class="scribble opacity-80">Palimpsestum · parchment reused because skins were costly.
+What looks erased is often only waiting for another wavelength.</pre>
+            </div>
+            <div class="reveal-line" aria-hidden="true"></div>
+            <div class="spotlight" aria-hidden="true"></div>
+          </div>
+          <div class="mt-5 space-y-4">
+            <label class="block">
+              <div class="flex items-center justify-between text-sm mb-2">
+                <span class="text-slate-200">Reveal more undertext</span>
+                <span id="revealLabel" class="text-cyan-200 font-medium">52%</span>
+              </div>
+              <input id="revealRange" class="range" type="range" min="0" max="100" value="52" />
+            </label>
+            <p class="text-sm text-slate-300">Drag the slider or move your finger over the manuscript. The bright gold layer is the later writing; the cyan layer is the erased older text recovered by modern imaging.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="mt-10 grid xl:grid-cols-[.95fr_1.05fr] gap-6">
+      <div class="glass rounded-[1.75rem] p-6 sm:p-8">
+        <p class="section-kicker">How a palimpsest happens</p>
+        <h2 class="text-3xl font-semibold mt-2">One animal skin, multiple civilizations</h2>
+        <div class="mt-6 space-y-4 text-slate-300 leading-7">
+          <p><span class="text-amber-200 font-medium">Parchment was expensive.</span> A monk could scrape an old manuscript, wash it, rotate it, and write a new text over the faded remains. The page looked reborn. It wasn’t. It was haunted.</p>
+          <p><span class="text-cyan-200 font-medium">Modern multispectral imaging</span> photographs the same page in many wavelengths — ultraviolet, visible, infrared. Different inks respond differently, so the buried writing can reappear without harming the manuscript.</p>
+          <p><span class="text-rose-200 font-medium">Saint Catherine’s Sinai collection</span> is famous because its dry climate and remote continuity preserved texts in Syriac, Christian Palestinian Aramaic, Greek, Arabic, Georgian, Armenian, and even Caucasian Albanian 𐕰𐔰𐕎𐔺 aghwankʿ.</p>
+        </div>
+        <div class="mt-7 grid sm:grid-cols-3 gap-3">
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/40 p-4">
+            <div class="text-sm muted">Step 1</div>
+            <div class="font-semibold mt-1">Scrape</div>
+            <p class="text-sm mt-2 text-slate-300">Remove as much older ink as possible with knife or pumice.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/40 p-4">
+            <div class="text-sm muted">Step 2</div>
+            <div class="font-semibold mt-1">Overwrite</div>
+            <p class="text-sm mt-2 text-slate-300">Add the newer liturgical or scholarly text on top.</p>
+          </div>
+          <div class="rounded-2xl border border-slate-700/60 bg-slate-950/40 p-4">
+            <div class="text-sm muted">Step 3</div>
+            <div class="font-semibold mt-1">Re-illumine</div>
+            <p class="text-sm mt-2 text-slate-300">Use modern spectral photography to recover the undertext.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-[1.75rem] p-6 sm:p-8">
+        <div class="flex items-center justify-between gap-4 flex-wrap">
+          <div>
+            <p class="section-kicker">Data-driven ledger</p>
+            <h2 class="text-3xl font-semibold mt-2">Manuscripts brought back from beneath the prayer</h2>
+          </div>
+          <div id="languageCount" class="pill">0 languages surfaced</div>
+        </div>
+        <div id="ledger" class="mt-6 grid gap-3"></div>
+      </div>
+    </section>
+
+    <section class="mt-10 glass rounded-[1.75rem] p-6 sm:p-8">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="section-kicker">Compressed timeline</p>
+          <h2 class="text-3xl font-semibold mt-2">From scraped skins to spectral resurrection</h2>
+        </div>
+        <div class="text-sm text-slate-300 max-w-xl">Tap a date. The text below shifts with it. This is a tiny timeline, but the real story is that libraries never fully die. They just change contrast.</div>
+      </div>
+      <div id="timeline" class="mt-8 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3"></div>
+      <div id="timelinePanel" class="mt-6 rounded-[1.5rem] border border-slate-700/60 bg-slate-950/40 p-5 sm:p-6"></div>
+    </section>
+
+    <section class="mt-10 grid lg:grid-cols-[1fr_.9fr] gap-6">
+      <div class="glass rounded-[1.75rem] p-6 sm:p-8">
+        <p class="section-kicker">Why this matters</p>
+        <h2 class="text-3xl font-semibold mt-2">Palimpsests are philosophy with fingerprints</h2>
+        <div class="mt-6 space-y-4 text-slate-300 leading-7">
+          <p>They make impermanence tangible. Nothing stays. But nothing disappears cleanly either. Beneath each corrected layer, another self survives.</p>
+          <p>That’s why palimpsests feel oddly Buddhist, oddly Stoic, oddly human: erasure never quite wins. Form changes. Trace remains.</p>
+          <p>If Martin likes weird learning machines, this one’s a good little ambush: not just a manuscript story, but a meditation on how culture is built by reuse, accident, scarcity, and rediscovery.</p>
+        </div>
+      </div>
+      <div class="glass rounded-[1.75rem] p-6 sm:p-8">
+        <p class="section-kicker">Accessibility pass</p>
+        <h2 class="text-3xl font-semibold mt-2">Built to be usable, not just pretty</h2>
+        <ul class="mt-6 space-y-3 text-slate-300">
+          <li>• High-contrast text on dark panels with warm/cool accents only for emphasis</li>
+          <li>• Slider is keyboard accessible and exposes exact reveal percentage</li>
+          <li>• Reduced-motion users get the same content without animated fuss</li>
+          <li>• Touch-friendly cards, large hit targets, mobile-first spacing</li>
+          <li>• The “lamp follows finger” effect can be toggled off</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const manuscriptData = [
+      {
+        shelf: 'Sinai Syriac 30',
+        century: '5th–6th c. undertext / 10th c. overtext',
+        undertext: 'Syriac medical recipes and pharmacology',
+        overtext: 'Greek liturgical material',
+        significance: 'Preserves practical healing language otherwise lost.',
+        languages: ['Syriac ܣܘܪܝܝܐ suryāyā', 'Greek ελληνικά ellēniká']
+      },
+      {
+        shelf: 'Codex Climaci Rescriptus',
+        century: '6th c. undertext / 10th c. overtext',
+        undertext: 'Christian Palestinian Aramaic gospel and lectionary texts',
+        overtext: 'Syriac ascetic writings',
+        significance: 'A major source for Christian Palestinian Aramaic, a near-vanished dialect.',
+        languages: ['Christian Palestinian Aramaic', 'Syriac ܣܘܪܝܝܐ suryāyā']
+      },
+      {
+        shelf: 'Sinai Palimpsests Project, Caucasian Albanian set',
+        century: '6th c. undertext / later Georgian or Syriac reuse',
+        undertext: 'Lectionary leaves in Caucasian Albanian 𐕰𐔰𐕎𐔺 aghwankʿ',
+        overtext: 'Later monastic text',
+        significance: 'One of the key witnesses to the lost language of ancient Caucasian Albania.',
+        languages: ['Caucasian Albanian 𐕰𐔰𐕎𐔺 aghwankʿ', 'Georgian ქართული kartuli', 'Syriac ܣܘܪܝܝܐ suryāyā']
+      },
+      {
+        shelf: 'Arabic Galen fragments',
+        century: '9th c. translation / later overwrite',
+        undertext: 'Arabic translations of Greek medicine',
+        overtext: 'Prayer and service text',
+        significance: 'Shows how Greek science moved into Arabic intellectual life.',
+        languages: ['Arabic العربية al-ʿarabiyyah', 'Greek ελληνικά ellēniká']
+      }
+    ];
+
+    const timelineData = [
+      {
+        year: '548',
+        title: 'Justinian’s monastery rises',
+        text: 'Saint Catherine’s Monastery is established in the Sinai desert. Isolation becomes preservation.'
+      },
+      {
+        year: '700s',
+        title: 'Parchment gets reused',
+        text: 'Scarcity makes reuse rational. Older manuscripts are scraped and turned into fresh writing surfaces.'
+      },
+      {
+        year: '900s',
+        title: 'Layer over layer',
+        text: 'Liturgical, scholarly, and devotional texts accumulate. Many undertexts become effectively invisible.'
+      },
+      {
+        year: '1890',
+        title: 'Scholars notice ghosts',
+        text: 'Philologists begin cataloguing odd traces beneath visible text. The library hints at buried worlds.'
+      },
+      {
+        year: '2011',
+        title: 'Multispectral imaging campaign',
+        text: 'Teams photograph pages under many wavelengths, dramatically improving undertext recovery.'
+      },
+      {
+        year: 'Now',
+        title: 'Lost languages speak again',
+        text: 'Digital editions, open images, and computational tools let erased traditions return to scholarship.'
+      }
+    ];
+
+    const root = document.documentElement;
+    const range = document.getElementById('revealRange');
+    const revealLabel = document.getElementById('revealLabel');
+    const stage = document.getElementById('palimpsestStage');
+    const glowToggle = document.getElementById('glowToggle');
+    let followLamp = true;
+
+    function setReveal(value) {
+      root.style.setProperty('--reveal', `${value}%`);
+      revealLabel.textContent = `${value}%`;
+      range.setAttribute('aria-valuenow', value);
+    }
+    setReveal(range.value);
+    range.addEventListener('input', (e) => setReveal(e.target.value));
+
+    function updateLampPosition(clientX, clientY) {
+      const rect = stage.getBoundingClientRect();
+      const x = ((clientX - rect.left) / rect.width) * 100;
+      const y = ((clientY - rect.top) / rect.height) * 100;
+      root.style.setProperty('--glow-x', `${Math.max(0, Math.min(100, x))}%`);
+      root.style.setProperty('--glow-y', `${Math.max(0, Math.min(100, y))}%`);
+    }
+    stage.addEventListener('pointermove', (e) => {
+      if (!followLamp) return;
+      updateLampPosition(e.clientX, e.clientY);
+    });
+    stage.addEventListener('pointerdown', (e) => updateLampPosition(e.clientX, e.clientY));
+
+    glowToggle.addEventListener('click', () => {
+      followLamp = !followLamp;
+      glowToggle.textContent = followLamp ? 'Lamp follows finger' : 'Lamp is fixed';
+      glowToggle.setAttribute('aria-pressed', String(followLamp));
+    });
+
+    const ledger = document.getElementById('ledger');
+    const languageCount = document.getElementById('languageCount');
+    const uniqueLanguages = new Set();
+    manuscriptData.forEach((item, index) => {
+      item.languages.forEach(lang => uniqueLanguages.add(lang));
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'ledger-card text-left rounded-[1.35rem] border border-slate-700/60 bg-slate-950/40 p-4 transition';
+      card.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-semibold text-slate-100">${item.shelf}</div>
+          <div class="text-xs text-cyan-200">${item.century}</div>
+        </div>
+        <div class="mt-3 grid sm:grid-cols-2 gap-3 text-sm">
+          <div>
+            <div class="muted uppercase tracking-[.18em] text-[11px]">Undertext</div>
+            <div class="mt-1 text-slate-200">${item.undertext}</div>
+          </div>
+          <div>
+            <div class="muted uppercase tracking-[.18em] text-[11px]">Overtext</div>
+            <div class="mt-1 text-slate-200">${item.overtext}</div>
+          </div>
+        </div>
+        <p class="mt-3 text-sm text-slate-300">${item.significance}</p>
+        <div class="mt-3 flex flex-wrap gap-2">
+          ${item.languages.map(lang => `<span class="pill">${lang}</span>`).join('')}
+        </div>
+      `;
+      card.addEventListener('click', () => {
+        document.querySelectorAll('.ledger-card').forEach(el => el.classList.remove('active'));
+        card.classList.add('active');
+        const focus = 20 + index * 20;
+        root.style.setProperty('--reveal', `${Math.min(88, focus)}%`);
+        range.value = Math.min(88, focus);
+        revealLabel.textContent = `${Math.min(88, focus)}%`;
+      });
+      if (index === 0) card.classList.add('active');
+      ledger.appendChild(card);
+    });
+    languageCount.textContent = `${uniqueLanguages.size} language layers surfaced`;
+
+    const timeline = document.getElementById('timeline');
+    const timelinePanel = document.getElementById('timelinePanel');
+    function selectTimeline(index) {
+      document.querySelectorAll('.timeline-dot').forEach((el, i) => el.classList.toggle('active', i === index));
+      const item = timelineData[index];
+      timelinePanel.innerHTML = `
+        <div class="text-sm text-cyan-200">${item.year}</div>
+        <h3 class="text-2xl font-semibold mt-2">${item.title}</h3>
+        <p class="mt-3 text-slate-300 leading-7 max-w-3xl">${item.text}</p>
+      `;
+    }
+    timelineData.forEach((item, index) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'timeline-dot rounded-[1.35rem] border border-slate-700/60 bg-slate-950/40 p-4 text-left transition';
+      btn.innerHTML = `
+        <div class="text-sm text-cyan-200">${item.year}</div>
+        <div class="mt-2 font-semibold">${item.title}</div>
+      `;
+      btn.addEventListener('click', () => selectTimeline(index));
+      timeline.appendChild(btn);
+    });
+    selectTimeline(0);
+  </script>
+</body>
+</html>
